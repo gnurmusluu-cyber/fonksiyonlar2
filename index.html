@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Moorhuhn Kod Avı: Fonksiyon Çıktısı Nişancısı</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Arka Plan Canlı 3 Katmanlı Parallax Kış Sahnesi (Her ekranda canlı!) -->
+  <div id="stage-wrap">
+    <canvas id="game-canvas" aria-label="Moorhuhn Kod Avı Oyun Sahnesi"></canvas>
+  </div>
+
+  <!-- SABİT SAĞ ÜST ARAÇ ÇUBUĞU (Her zaman erişilebilir) -->
+  <div id="global-topbar">
+    <div id="db-status-pill" class="status-pill status-preview" title="Veritabanı Bağlantı Durumu">
+      <span class="status-dot"></span>
+      <span id="db-status-text">Bağlanıyor...</span>
+    </div>
+    <button id="btn-teacher-open" class="icon-pill" title="Öğretmen Kontrol Paneli (PIN: 1234)">
+      👩‍🏫 <span>Öğretmen</span>
+    </button>
+    <button id="btn-mute" class="icon-pill icon-only" title="Sesi Aç / Kapat" aria-label="Sesi Aç veya Kapat">
+      🔊
+    </button>
+  </div>
+
+  <!-- =========================================================
+       EKRAN 1: GİRİŞ / SINIF & ŞUBE SEÇİM EKRANI
+       ========================================================= -->
+  <section id="screen-lobby" class="overlay-screen active">
+    <div class="lobby-card wood-panel">
+      <div class="snow-cap"></div>
+      <div class="lobby-header">
+        <div class="logo-badge">❄️ 9. SINIF FONKSİYON MAKİNELERİ ❄️</div>
+        <h1 class="game-title">MOORHUHN <span>KOD AVI</span></h1>
+        <p class="game-subtitle">Doğru fonksiyon çıktısını taşıyan kış tavuklarını vur, sınıf lideri ol!</p>
+      </div>
+
+      <form id="join-form" class="join-form" autocomplete="off">
+        <div class="form-row">
+          <label for="input-name">🎯 Adın veya Takma Adın</label>
+          <input
+            id="input-name"
+            type="text"
+            maxlength="22"
+            placeholder="Örn: Zeynep, KodAvcısı9A..."
+            required
+          />
+        </div>
+
+        <div class="form-row">
+          <label>🏫 Şuben veya Oda Kodu</label>
+          <div id="branch-grid" class="branch-grid">
+            <button type="button" class="branch-btn active" data-branch="9-A">9-A</button>
+            <button type="button" class="branch-btn" data-branch="9-B">9-B</button>
+            <button type="button" class="branch-btn" data-branch="9-C">9-C</button>
+            <button type="button" class="branch-btn" data-branch="9-D">9-D</button>
+            <button type="button" class="branch-btn" data-branch="9-E">9-E</button>
+            <button type="button" class="branch-btn" data-branch="9-F">9-F</button>
+            <button type="button" class="branch-btn branch-custom-toggle" data-branch="CUSTOM">🔑 Özel Oda</button>
+          </div>
+          <input
+            id="input-custom-room"
+            type="text"
+            maxlength="16"
+            class="hidden"
+            placeholder="Özel oda kodu yaz (örn: BILISIM1)"
+          />
+        </div>
+
+        <div class="form-row">
+          <label>🎨 Nişangâh &amp; Avatar Rengin</label>
+          <div id="color-grid" class="color-grid">
+            <button type="button" class="color-swatch active" data-color="#ef4444" style="--sw:#ef4444" title="Ateş Kırmızısı"></button>
+            <button type="button" class="color-swatch" data-color="#0ea5e9" style="--sw:#0ea5e9" title="Buz Mavisi"></button>
+            <button type="button" class="color-swatch" data-color="#10b981" style="--sw:#10b981" title="Zümrüt Yeşili"></button>
+            <button type="button" class="color-swatch" data-color="#f59e0b" style="--sw:#f59e0b" title="Altın Sarısı"></button>
+            <button type="button" class="color-swatch" data-color="#a855f7" style="--sw:#a855f7" title="Neon Mor"></button>
+            <button type="button" class="color-swatch" data-color="#ec4899" style="--sw:#ec4899" title="Pembe Yıldız"></button>
+          </div>
+        </div>
+
+        <div class="lobby-actions">
+          <button type="submit" id="btn-start-game" class="btn-primary-arcade">
+            🎯 AVA BAŞLA! (12 TUR)
+          </button>
+          <button type="button" id="btn-lobby-leaderboard" class="btn-secondary-arcade">
+            🏆 Canlı Sınıf Sıralaması (<span id="lobby-player-count">0</span>)
+          </button>
+        </div>
+      </form>
+
+      <div class="quick-tips">
+        <span>🖱️ <b>Sol Tık / Dokun:</b> Ateş Et</span>
+        <span>⌨️ <b>SPACE / Sağ Tık:</b> Şarjör Doldur</span>
+        <span>☃️ <b>Kardan Adam &amp; Zeplin:</b> Gizli Bonus!</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       EKRAN 2: OYUN İÇİ HUD (Sahne Üstü Şeffaf Arayüz)
+       ========================================================= -->
+  <section id="screen-hud" class="hud-layer hidden">
+    <!-- Sol Üst: Oyuncu, Canlar, Skor, Kombo -->
+    <div class="hud-top-left">
+      <div class="hud-card player-pill">
+        <span id="hud-avatar-dot" class="avatar-dot"></span>
+        <span id="hud-player-name">Oyuncu</span>
+        <span id="hud-player-branch" class="branch-tag">9-A</span>
+      </div>
+      <div class="hud-stats-row">
+        <div class="hud-card score-box">
+          <small>PUAN</small>
+          <strong id="hud-score">0</strong>
+        </div>
+        <div class="hud-card lives-box" id="hud-lives" aria-label="Kalan Can">
+          ❤️❤️❤️
+        </div>
+      </div>
+      <div id="hud-combo-badge" class="combo-badge hidden">
+        🔥 <span id="hud-combo-text">x2 KESKİN NİŞANCI ATEŞİ!</span>
+      </div>
+    </div>
+
+    <!-- Üst Orta: Ahşap Karlı Fonksiyon Sorusu Tabelası -->
+    <div class="question-board wood-sign">
+      <div class="snow-cap-mini"></div>
+      <div class="question-meta">
+        <span id="hud-round-badge" class="meta-chip">Tur 1 / 12</span>
+        <span id="hud-category-badge" class="meta-chip meta-cat">Fonksiyon Makinesi</span>
+        <span id="hud-timer-text" class="meta-chip meta-time">⏱️ 20s</span>
+      </div>
+      <div id="hud-question-text" class="question-text">Sqrt(16) = ?</div>
+      <div class="timer-track">
+        <div id="hud-timer-fill" class="timer-fill"></div>
+      </div>
+    </div>
+
+    <!-- Sol Alt: 2 Stratejik Joker -->
+    <div class="hud-bottom-left">
+      <button id="btn-joker-freeze" class="joker-btn" title="Tüm tavukları 4 saniye dondurur (Tuş: 1)">
+        <span class="joker-ico">❄️</span>
+        <span class="joker-txt">
+          <strong>Buzul Dondurucu</strong>
+          <small>4 sn dondur [1]</small>
+        </span>
+      </button>
+      <button id="btn-joker-fifty" class="joker-btn" title="2 yanlış tavuğu korkutup kaçırır (Tuş: 2)">
+        <span class="joker-ico">🎯</span>
+        <span class="joker-txt">
+          <strong>Hedef 50:50</strong>
+          <small>2 yanlışı kaçır [2]</small>
+        </span>
+      </button>
+      <button id="btn-quit-game" class="quit-mini-btn" title="Lobiye Dön">✕ Çık</button>
+    </div>
+
+    <!-- Alt Orta: 1 Cümlelik Pedagojik İpucu Bandı -->
+    <div id="hud-hint-banner" class="hint-banner hidden" role="status">
+      <span class="hint-icon">💡</span>
+      <span id="hud-hint-text"></span>
+    </div>
+
+    <!-- Sağ Alt: Klasik Moorhuhn 8 Mermilik Şarjör -->
+    <div id="magazine-box" class="magazine-box" title="Şarjör Doldur (SPACE veya Sağ Tık)">
+      <div id="shells-row" class="shells-row"></div>
+      <div class="magazine-footer">
+        <span id="ammo-label">8 / 8</span>
+        <span class="reload-hint">SPACE / Doldur</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       EKRAN 3: OYUN SONU — CANLI PODYUM & KALICI LİDERLİK TABLOSU
+       ========================================================= -->
+  <section id="screen-results" class="overlay-screen hidden">
+    <div class="results-card wood-panel">
+      <div class="snow-cap"></div>
+      <div class="results-header">
+        <h2 id="results-title">🏆 AV TAMAMLANDI!</h2>
+        <p id="results-subtitle" class="results-subtitle"></p>
+      </div>
+
+      <!-- Kişisel Özet Şeridi -->
+      <div id="my-summary-strip" class="my-summary-strip hidden">
+        <div class="sum-item"><small>TOPLAM PUAN</small><strong id="sum-score">0</strong></div>
+        <div class="sum-item"><small>İSABET</small><strong id="sum-accuracy">%0</strong></div>
+        <div class="sum-item"><small>SÜRE</small><strong id="sum-time">0s</strong></div>
+        <div class="sum-item"><small>DOĞRU / YANLIŞ</small><strong id="sum-cw">0 / 0</strong></div>
+      </div>
+
+      <div id="my-badges-row" class="my-badges-row hidden"></div>
+
+      <!-- Filtre Sekmeleri -->
+      <div class="lb-toolbar">
+        <div class="lb-filters">
+          <button id="btn-lb-mybranch" class="filter-chip active">🏫 Şubem (<span id="lb-branch-label">9-A</span>)</button>
+          <button id="btn-lb-all" class="filter-chip">🌍 Tüm Sınıf / Okul</button>
+        </div>
+        <div class="lb-live-tag">🔴 Canlı Senkronize</div>
+      </div>
+
+      <!-- Canlı İlk 3 Podyum -->
+      <div id="results-podium" class="podium-grid"></div>
+
+      <!-- Kalıcı Sınıf Liderlik Tablosu -->
+      <div class="table-scroll">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Oyuncu</th>
+              <th>Şube</th>
+              <th>Puan</th>
+              <th>İsabet</th>
+              <th>Süre</th>
+              <th>Rozetler</th>
+            </tr>
+          </thead>
+          <tbody id="results-lb-body"></tbody>
+        </table>
+      </div>
+
+      <div class="results-actions">
+        <button id="btn-play-again" class="btn-primary-arcade">🔄 TEKRAR OYNA</button>
+        <button id="btn-back-lobby" class="btn-secondary-arcade">🏠 Giriş Ekranı</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MODAL: ÖĞRETMEN KONTROL PANELİ (PIN: 1234) & AKILLI TAHTA MODU
+       ========================================================= -->
+  <div id="modal-teacher" class="modal-backdrop hidden">
+    <div class="modal-card teacher-card">
+      <div class="modal-header">
+        <h3>👩‍🏫 Öğretmen Kontrol Paneli</h3>
+        <button id="btn-teacher-close" class="modal-close" aria-label="Kapat">✕</button>
+      </div>
+
+      <!-- PIN Giriş Adımı -->
+      <div id="teacher-pin-view" class="teacher-pin-view">
+        <p>Akıllı tahta canlı projeksiyonu, veritabanı yönetimi ve sınıf sıfırlama için PIN kodunu girin:</p>
+        <div class="pin-input-row">
+          <input id="input-teacher-pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN (1234)" />
+          <button id="btn-pin-submit" class="btn-primary-arcade btn-sm">Giriş Yap</button>
+        </div>
+        <p id="pin-error-msg" class="error-text hidden">❌ Hatalı PIN kodu! Varsayılan PIN: 1234</p>
+      </div>
+
+      <!-- Yetkili Öğretmen Paneli -->
+      <div id="teacher-dashboard" class="teacher-dashboard hidden">
+        <div class="teacher-tabs">
+          <button class="t-tab active" data-tab="live">📺 Canlı Liderlik &amp; Projeksiyon</button>
+          <button class="t-tab" data-tab="firebase">🔥 Firebase Veritabanı &amp; Paylaşım</button>
+        </div>
+
+        <!-- SEKME 1: CANLI PROJEKSİYON & SINIF TAKİBİ -->
+        <div id="tab-live" class="tab-pane active">
+          <div class="teacher-controls-bar">
+            <div class="tc-group">
+              <label for="teacher-branch-select">Şube Filtresi:</label>
+              <select id="teacher-branch-select"></select>
+            </div>
+            <div class="tc-stats">
+              <span class="stat-pill">👥 Oyuncu: <strong id="t-stat-total">0</strong></span>
+              <span class="stat-pill">🎮 Aktif: <strong id="t-stat-playing">0</strong></span>
+              <span class="stat-pill">🏁 Biten: <strong id="t-stat-finished">0</strong></span>
+            </div>
+            <div class="tc-actions">
+              <button id="btn-smartboard-mode" class="btn-smartboard">🖥️ Akıllı Tahta Tam Ekran</button>
+              <button id="btn-teacher-reset" class="btn-danger">🗑️ Sıfırla</button>
+            </div>
+          </div>
+
+          <div id="teacher-podium" class="podium-grid compact"></div>
+
+          <div class="table-scroll teacher-table-wrap">
+            <table class="lb-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Öğrenci</th>
+                  <th>Şube</th>
+                  <th>Durum</th>
+                  <th>Puan</th>
+                  <th>İsabet %</th>
+                  <th>Süre</th>
+                  <th>Rozetler</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-lb-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SEKME 2: FİREBASE REALTIME DATABASE BAĞLANTISI -->
+        <div id="tab-firebase" class="tab-pane hidden">
+          <div class="fb-box">
+            <h4>🔥 Çok Oyunculu Kalıcı Firebase Realtime Database Bağlantısı</h4>
+            <p class="fb-desc">
+              Tüm sınıfın farklı ağlardan ve telefon/bilgisayarlardan anlık senkronize olması için
+              Firebase Realtime Database URL'nizi aşağıya yapıştırın. Skorlar otomatik silinmez, yalnızca
+              <strong>Sıfırla</strong> butonuyla temizlenir.
+            </p>
+            <div class="fb-input-group">
+              <input
+                id="input-firebase-url"
+                type="url"
+                placeholder="https://proje-adin-default-rtdb.europe-west1.firebasedatabase.app"
+              />
+              <button id="btn-firebase-connect" class="btn-primary-arcade btn-sm">Bağlan &amp; Test Et</button>
+            </div>
+            <div id="fb-connect-feedback" class="fb-feedback"></div>
+
+            <div class="share-box">
+              <h5>🔗 Öğrencilerle Paylaşılacak Canlı Sınıf Linki</h5>
+              <p class="fb-desc">
+                Bu linki kopyalayıp akıllı tahtada QR koda çevirebilir veya sınıf grubunda paylaşabilirsiniz.
+                Linki açan öğrenciler otomatik olarak sizin Firebase veritabanınıza bağlanır!
+              </p>
+              <div class="share-row">
+                <input id="input-share-link" type="text" readonly />
+                <button id="btn-copy-link" class="btn-secondary-arcade btn-sm">📋 Kopyala</button>
+              </div>
+            </div>
+
+            <details class="fb-guide">
+              <summary>📘 2 Dakikada Ücretsiz Firebase Realtime Database Nasıl Açılır?</summary>
+              <ol>
+                <li><strong>console.firebase.google.com</strong> adresine girip yeni proje oluşturun.</li>
+                <li>Sol menüden <strong>Build → Realtime Database → Create Database</strong> seçin.</li>
+                <li><strong>Start in test mode</strong> (veya projedeki <code>database.rules.json</code> kuralları) ile açın.</li>
+                <li>Üstte görünen <code>https://...firebasedatabase.app</code> adresini kopyalayıp yukarıya yapıştırın!</li>
+              </ol>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AKILLI TAHTA TAM EKRAN PROJEKSİYON OVERLAY -->
+  <div id="smartboard-overlay" class="smartboard-overlay hidden">
+    <div class="sb-header">
+      <div>
+        <div class="sb-kicker">❄️ MOORHUHN KOD AVI — CANLI SINIF PROJEKSİYONU ❄️</div>
+        <h2 id="sb-title">🏆 CANLI LİDERLİK TABLOSU</h2>
+      </div>
+      <div class="sb-controls">
+        <select id="sb-branch-select"></select>
+        <button id="btn-sb-exit" class="btn-secondary-arcade btn-sm">✕ Projeksiyondan Çık</button>
+      </div>
+    </div>
+    <div id="sb-podium" class="podium-grid sb-podium"></div>
+    <div class="sb-table-wrap">
+      <table class="lb-table sb-table">
+        <thead>
+          <tr>
+            <th>Sıra</th>
+            <th>Öğrenci</th>
+            <th>Şube</th>
+            <th>Durum</th>
+            <th>Toplam Puan</th>
+            <th>İsabet %</th>
+            <th>Süre</th>
+            <th>Rozetler</th>
+          </tr>
+        </thead>
+        <tbody id="sb-lb-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ÇİFT ONAYLI SIFIRLAMA MODALI -->
+  <div id="modal-reset-confirm" class="modal-backdrop hidden">
+    <div class="modal-card confirm-card">
+      <h3>⚠️ Verileri Sıfırla</h3>
+      <p id="reset-confirm-text">Seçili şubedeki tüm öğrenci skorları ve rozetleri kalıcı olarak silinecektir. Emin misiniz?</p>
+      <div class="confirm-actions">
+        <button id="btn-reset-cancel" class="btn-secondary-arcade btn-sm">İptal</button>
+        <button id="btn-reset-confirm-branch" class="btn-danger">Seçili Şubeyi Sıfırla</button>
+        <button id="btn-reset-confirm-all" class="btn-danger-strong">Tüm Veritabanını Sıfırla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- İsteğe bağlı Resmi Firebase SDK (yalnızca çevrimiçi ve tam config girilmişse devreye girer) -->
+  <script src="js/firebase-config.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

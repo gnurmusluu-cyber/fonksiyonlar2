@@ -1,0 +1,13 @@
+{
+  "rules": {
+    "moorhuhn_kod_avi": {
+      "players": {
+        ".read": true,
+        ".write": true,
+        "$playerId": {
+          ".validate": "newData.hasChildren(['id', 'name', 'branch', 'score'])"
+        }
+      }
+    }
+  }
+}
